@@ -28,7 +28,10 @@ jobs:
     with:
       name: Android
       os: ubuntu-latest
-      setupCommand: sh ./setup/unix.sh && haxelib install thx.semver --quiet --always
+      setupCommand: |
+        sh ./setup/unix.sh
+        haxelib install thx.semver --quiet --always
+        haxelib install jsonpatch --quiet --always
       buildArgs: "android -ONLY_ARM64"
       artifactName: androidBuild
       artifactPath: "export/release/android/bin/app/build/outputs/apk/release/*.apk"
