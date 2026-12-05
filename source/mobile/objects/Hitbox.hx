@@ -187,19 +187,37 @@ class Hitbox extends MobileInputManager implements FMobileControls
 	 * Mania: kolon sayısı kadar dokunma şeridi. Şeritler oyuncunun GERÇEK ok
 	 * konumlarına hizalanır (fork düzeni: oyuncu sağ yarıda N kolon).
 	 */
-	function buildManiaLanes(mania:Int):Void
-	{
-		var laneW:Float = PlayState.getManiaLaneWidthFor(mania);
-		for (i in 0...mania)
-		{
-			var xPos:Float = PlayState.getManiaStrumXFor(i, mania, 1);
-			var w:Int = Std.int(Math.max(40, laneW));
-			if (xPos + w > FlxG.width) w = Std.int(FlxG.width - xPos);
-			createHintButton('buttonNote${i + 1}', laneIDsFor(i), i, xPos, 0, w, Std.int(FlxG.height), LANE_COLORS[i % LANE_COLORS.length], null);
-			trace('[ManiaHitbox] ${laneIDsFor(i)[0]} x=$xPos w=$w');
-		}
-	}
+function buildManiaLanes(mania:Int):Void
+{
+    var playState = PlayState.instance;
+    if (playState == null) return;
 
+    for (i in 0...mania)
+    {
+        if (i >= playState.playerStrums.members.length) continue;
+
+        var strum = playState.playerStrums.members[i];
+        if (strum == null) continue;
+
+        var xPos:Float = strum.x;
+        var w:Int = Std.int(Math.max(40, strum.width));
+
+        if (xPos + w > FlxG.width)
+            w = Std.int(FlxG.width - xPos);
+
+        createHintButton(
+            'buttonNote${i + 1}',
+            laneIDsFor(i),
+            i,
+            xPos,
+            0,
+            w,
+            Std.int(FlxG.height),
+            LANE_COLORS[i % LANE_COLORS.length],
+            null
+        );
+    }
+}
 	static function laneIDsFor(index:Int):Array<String>
 		return (index >= 0 && index < LANE_IDS.length) ? LANE_IDS[index] : ["NOTE_${index + 1}"];
 
