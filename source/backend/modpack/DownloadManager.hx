@@ -837,14 +837,21 @@ class DownloadManager {
 	}
 
 	/** Location header'ını mutlak URL'ye çevirir ("/path", göreli yol veya tam URL olabilir). */
-	function resolveRedirectLocation(location:String, useSSL:Bool, host:String, path:String):String {
-		var scheme = useSSL ? "https" : "http";
-		if (StringTools.startsWith(location, "/"))
-			return '$scheme://$host$location';
-		if (StringTools.startsWith(location, "https://") || StringTools.startsWith(location, "http://"))
-			return location;
-		// göreli yol → mevcut isteğin dizinine göre çöz		var dir = path.indexOf("/") != -1 ? path.substr(0, path.lastIndexOf("/")) : "";
-		return '$scheme://$host$dir/$location';
+function resolveRedirectLocation(location:String, useSSL:Bool, host:String, path:String):String {
+    var scheme = useSSL ? "https" : "http";
+
+    if (StringTools.startsWith(location, "/"))
+        return '$scheme://$host$location';
+
+    if (StringTools.startsWith(location, "https://") || StringTools.startsWith(location, "http://"))
+        return location;
+
+    var dir = path.indexOf("/") != -1
+        ? path.substr(0, path.lastIndexOf("/"))
+        : "";
+
+    return '$scheme://$host$dir/$location';
+};
 	}
 
 	function parseUrl(url:String):Null<ParsedUrl> {
