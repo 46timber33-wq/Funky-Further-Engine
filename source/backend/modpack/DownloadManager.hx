@@ -271,7 +271,7 @@ class DownloadManager {
 				// Sertifika doğrulama + SNI: MITM'e karşı açık kalmamak için açıkça zorla.
 				try {
 					sslSocket.verifyCert = true;
-					sslSocket.hostname = host;
+					sslSocket.setHostname(host);
 				} catch (e:Dynamic) {}
 				socket = sslSocket;
 				#else
@@ -529,7 +529,7 @@ class DownloadManager {
 				// Sertifika doğrulama + SNI: MITM'e karşı açık kalmamak için açıkça zorla.
 				try {
 					sslSocket.verifyCert = true;
-					sslSocket.hostname = host;
+					sslSocket.setHostname(host);
 				} catch (e:Dynamic) {}
 				socket = sslSocket;
 				#else
