@@ -851,10 +851,7 @@ function resolveRedirectLocation(location:String, useSSL:Bool, host:String, path
         : "";
 
     return '$scheme://$host$dir/$location';
-};
-	}
-
-	function parseUrl(url:String):Null<ParsedUrl> {
+}	function parseUrl(url:String):Null<ParsedUrl> {
 		if (url == null) return null;
 
 		var scheme = "http";
