@@ -194,7 +194,10 @@ jobs:
 
           echo "signing.properties yazildi (sifreler gizlendi):"
           sed 's/\(PASSWORD=\).*/\1***/' "$APP_DIR/signing.properties"
-
+      - name: Inspect generated Android Gradle files
+        if: success() && inputs.name == 'Android'
+        run: |
+          find export/release/android -name "build.gradle" -o -name "build.gradle.kts"
       - name: Compile
         timeout-minutes: 75
         shell: bash
