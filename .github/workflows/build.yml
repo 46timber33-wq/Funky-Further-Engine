@@ -196,6 +196,13 @@ jobs:
           sed 's/\(PASSWORD=\).*/\1***/' "$APP_DIR/signing.properties"
       - name: Inspect generated Android Gradle files
         if: success() && inputs.name == 'Android'
+        shell: bash
+        run: |
+          echo "=== Searching Gradle files ==="
+          find . -type f \( -name "build.gradle" -o -name "build.gradle.kts" \) -not -path "./.git/*" 2>/dev/null
+          echo "=== Android export folders ==="
+          find export -type d 2>/dev/null | head -n 80 || true
+        if: success() && inputs.name == 'Android'
         run: |
           find export/release/android -name "build.gradle" -o -name "build.gradle.kts"
       - name: Compile
