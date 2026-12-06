@@ -464,7 +464,8 @@ class PlayState extends MusicBeatState
 	public static var nextReloadAll:Bool = false;
 
 	public var luaTouchPad:TouchPad;
-
+public var autoPlayTouchPad:TouchPad;
+public var autoPlayButtonText:FlxText;
 	override public function create()
 	{
 		//trace('Playback Rate: ' + playbackRate);
