@@ -160,6 +160,7 @@ jobs:
         if: success() && inputs.name == 'iOS'
         run: haxelib run lime clean ios || true
         
+
       - name: Prepare Android signing
         if: success() && inputs.name == 'Android'
         shell: bash
@@ -171,29 +172,39 @@ jobs:
         run: |
           set -euo pipefail
 
-          if [ -z "${KS_B64:-}" ]; then
-            echo "Keystore secret'i tanimli degil."
-            echo "UYARI: packageRelease 'missing storeFile' hatasi verecek."
-            exit 0
-          fi
-
           APP_DIR="export/release/android/bin/app"
           mkdir -p "$APP_DIR"
 
-          printf '%s' "$KS_B64" | base64 --decode > /tmp/release.keystore
-          echo "keystore: $(wc -c < /tmp/release.keystore) bayt"
+          if [ -z "${KS_B64:-}" ]; then
+            echo "No stored keystore; generating temporary signing key."
+            KS_PASS="temporary-ci-password"
+            KS_ALIAS="ci-key"
+            KS_ALIAS_PASS="$KS_PASS"
+
+            keytool -genkeypair \
+              -keystore /tmp/release.keystore \
+              -storepass "$KS_PASS" \
+              -alias "$KS_ALIAS" \
+              -keypass "$KS_ALIAS_PASS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=CI Build,O=Temporary,C=US"
+          else
+            printf '%s' "$KS_B64" | base64 --decode > /tmp/release.keystore
+          fi
 
           umask 077
           {
-            printf 'KEY_STORE=%s\n'                "/tmp/release.keystore"
-            printf 'KEY_STORE_PASSWORD=%s\n'       "$KS_PASS"
-            printf 'KEY_STORE_ALIAS=%s\n'          "$KS_ALIAS"
+            printf 'KEY_STORE=%s\n' "/tmp/release.keystore"
+            printf 'KEY_STORE_PASSWORD=%s\n' "$KS_PASS"
+            printf 'KEY_STORE_ALIAS=%s\n' "$KS_ALIAS"
             printf 'KEY_STORE_ALIAS_PASSWORD=%s\n' "$KS_ALIAS_PASS"
           } > "$APP_DIR/signing.properties"
-          chmod 600 "$APP_DIR/signing.properties"
 
-          echo "signing.properties yazildi (sifreler gizlendi):"
-          sed 's/\(PASSWORD=\).*/\1***/' "$APP_DIR/signing.properties"
+          chmod 600 "$APP_DIR/signing.properties"
+          echo "Signing properties created."
+
       - name: Inspect generated Android Gradle files
         if: success() && inputs.name == 'Android'
         shell: bash
