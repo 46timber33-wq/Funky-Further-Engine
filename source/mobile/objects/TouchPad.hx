@@ -61,7 +61,27 @@ class TouchPad extends MobileInputManager implements FMobileControls
 
 	public var buttonFromName:Map<String, TouchButton> = [];
 
-	public function new(DPad:String, Action:String, ?Extra:ExtraActions = NONE)
+public function addAutoPlayButton(callback:Void->Void):TouchButton
+{
+    var button = createButton(
+        FlxG.width - 150,
+        FlxG.height - 150,
+        "default",
+        FlxColor.WHITE,
+        []
+    );
+
+    button.name = "AUTO_PLAY";
+    add(button);
+
+    onButtonDown.add(function(pressed:TouchButton)
+    {
+        if (pressed == button)
+            callback();
+    });
+
+    return button;
+}	public function new(DPad:String, Action:String, ?Extra:ExtraActions = NONE)
 	{
 		super();
 
