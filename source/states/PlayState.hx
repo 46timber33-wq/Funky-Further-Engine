@@ -800,7 +800,42 @@ public var autoPlayButtonText:FlxText;
 		uiGroup.cameras = [camHUD];
 		noteGroup.cameras = [camHUD];
 		comboGroup.cameras = [camHUD];
+autoPlayTouchPad = new TouchPad("NONE", "NONE");
+autoPlayTouchPad.cameras = [camHUD];
 
+autoPlayTouchPad.addAutoPlayButton(function()
+{
+    #if FURTHER_ONLINE
+    if (GameClient.isConnected())
+        return;
+    #end
+
+    cpuControlled = !cpuControlled;
+    botplayTxt.visible = cpuControlled;
+    autoPlayButtonText.text = cpuControlled ? "AUTO ON" : "AUTO OFF";
+});
+
+add(autoPlayTouchPad);
+
+autoPlayButtonText = new FlxText(
+    FlxG.width - 150,
+    FlxG.height - 115,
+    140,
+    cpuControlled ? "AUTO ON" : "AUTO OFF",
+    16
+);
+
+autoPlayButtonText.setFormat(
+    Paths.font("vcr.ttf"),
+    16,
+    FlxColor.WHITE,
+    CENTER,
+    FlxTextBorderStyle.OUTLINE,
+    FlxColor.BLACK
+);
+
+autoPlayButtonText.cameras = [camHUD];
+add(autoPlayButtonText);
 		startingSong = true;
 
 		#if LUA_ALLOWED
